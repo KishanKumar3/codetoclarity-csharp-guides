@@ -81,7 +81,7 @@ public static class CodeToClarityZeroAllocParser
     public static bool TryParsePayment(ReadOnlySpan<char> payload, out FastPaymentRecord record)
     {
         record = default;
-        MemoryExtensions.SpanSplitEnumerator<char> enumerator = payload.EnumerateSplits(',');
+        MemoryExtensions.SpanSplitEnumerator<char> enumerator = payload.Split(',');
 
         if (!enumerator.MoveNext()) return false;
         ReadOnlySpan<char> txnId = payload[enumerator.Current];
@@ -119,10 +119,10 @@ public static class Utf8WebhookParser
     {
         record = default;
 
-        if (!TryNextToken(ref utf8Payload, out ReadOnlySpan<byte> txnId)) return false;
-        if (!TryNextToken(ref utf8Payload, out ReadOnlySpan<byte> merchantId)) return false;
-        if (!TryNextToken(ref utf8Payload, out ReadOnlySpan<byte> currency)) return false;
-        if (!TryNextToken(ref utf8Payload, out ReadOnlySpan<byte> timestampBytes)) return false;
+        if (!TryNextToken(utf8Payload, out ReadOnlySpan<byte> txnId, out utf8Payload)) return false;
+        if (!TryNextToken(utf8Payload, out ReadOnlySpan<byte> merchantId, out utf8Payload)) return false;
+        if (!TryNextToken(utf8Payload, out ReadOnlySpan<byte> currency, out utf8Payload)) return false;
+        if (!TryNextToken(utf8Payload, out ReadOnlySpan<byte> timestampBytes, out utf8Payload)) return false;
 
         if (utf8Payload.Contains((byte)',')) return false;
 
@@ -142,17 +142,21 @@ public static class Utf8WebhookParser
         return true;
     }
 
-    private static bool TryNextToken(ref ReadOnlySpan<byte> remaining, out ReadOnlySpan<byte> token)
+    private static bool TryNextToken(
+        ReadOnlySpan<byte> source,
+        out ReadOnlySpan<byte> token,
+        out ReadOnlySpan<byte> remaining)
     {
-        int commaIndex = remaining.IndexOf((byte)',');
+        int commaIndex = source.IndexOf((byte)',');
         if (commaIndex <= 0)
         {
             token = default;
+            remaining = default;
             return false;
         }
 
-        token = remaining.Slice(0, commaIndex);
-        remaining = remaining.Slice(commaIndex + 1);
+        token = source.Slice(0, commaIndex);
+        remaining = source.Slice(commaIndex + 1);
         return true;
     }
 }
