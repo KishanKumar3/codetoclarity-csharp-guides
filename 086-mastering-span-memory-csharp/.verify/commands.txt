@@ -1,0 +1,3 @@
+build|dotnet build -c Release --nologo|dotnet build -c Release --nologo
+tests|dotnet test -c Release --no-build --nologo|dotnet test -c Release --no-build --nologo
+benchmarks|dotnet run --project src/CodeToClarity.SpanMemory.Benchmarks -c Release -- --summary|dotnet run --project src/CodeToClarity.SpanMemory.Benchmarks -c Release -- --summary
